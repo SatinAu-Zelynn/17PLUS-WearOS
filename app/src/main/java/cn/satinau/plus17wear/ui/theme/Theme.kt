@@ -1,0 +1,33 @@
+package cn.satinau.plus17wear.ui.theme
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.wear.compose.material3.ColorScheme
+import androidx.wear.compose.material3.MaterialTheme
+
+private val SatinAuWearColors = ColorScheme(
+    primary = Color(0xFF4CC9F0),
+    onPrimary = Color(0xFF00202A),
+    primaryContainer = Color(0xFF0A4B63),
+    onPrimaryContainer = Color(0xFFC9F0FF),
+    secondary = Color(0xFF56E39F),
+    onSecondary = Color(0xFF002112),
+    secondaryContainer = Color(0xFF144B34),
+    onSecondaryContainer = Color(0xFFBDF7D7),
+    background = Color(0xFF04060A),
+    onBackground = Color(0xFFF3F6FA),
+    surfaceContainer = Color(0xFF141922),
+    surfaceContainerHigh = Color(0xFF1E2532),
+    onSurface = Color(0xFFF3F6FA),
+    onSurfaceVariant = Color(0xFF9AA5B4),
+    error = Color(0xFFFF6B6B),
+    onError = Color(0xFF2B0000)
+)
+
+@Composable
+fun Plus17WearTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = SatinAuWearColors,
+        content = content
+    )
+}
