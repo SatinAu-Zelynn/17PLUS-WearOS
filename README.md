@@ -71,6 +71,6 @@
 
 ## 相关项目
 
-- **17PLUS 浏览器扩展**：[GitHub](https://www.google.com/search?q=https://github.com/SatinAu-Zelynn/17PLUS) · [Edge 扩展商店](https://www.google.com/search?q=https://microsoftedge.microsoft.com/addons/detail/17plus/knmblgbbkmgbeapohpoemnahfhbagcon%3Fhl%3Dzh-CN)
-- **缎金账号中心**：[account.satinau.cn](https://www.google.com/search?q=https://account.satinau.cn/)
+- **17PLUS 浏览器扩展**：[GitHub](https://github.com/SatinAu-Zelynn/17PLUS) · [Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/17plus/knmblgbbkmgbeapohpoemnahfhbagcon%3Fhl%3Dzh-CN)
+- **缎金账号中心**：[account.satinau.cn](https://account.satinau.cn/)
 - **作者主页**：[缎金SatinAuの小站](https://satinau.cn/)
