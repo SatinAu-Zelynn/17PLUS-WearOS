@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,6 +24,10 @@ import cn.satinau.plus17wear.ui.screens.LoginScreen
 import cn.satinau.plus17wear.ui.screens.StudentManageScreen
 import cn.satinau.plus17wear.ui.theme.Plus17WearTheme
 import cn.satinau.plus17wear.viewmodel.MainViewModel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+
+private enum class AuthStage { CHECKING, LOGIN, MAIN }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,25 +35,37 @@ class MainActivity : ComponentActivity() {
         setContent {
             Plus17WearTheme {
                 val vm: MainViewModel = viewModel()
-                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                // 根部仅订阅登录阶段，避免任意子状态变化触发整个 AppScaffold 与 NavHost 重组
+                val authStageFlow = remember(vm) {
+                    vm.uiState
+                        .map {
+                            when {
+                                it.isCheckingAuth -> AuthStage.CHECKING
+                                !it.isLoggedIn -> AuthStage.LOGIN
+                                else -> AuthStage.MAIN
+                            }
+                        }
+                        .distinctUntilChanged()
+                }
+                val authStage by authStageFlow.collectAsStateWithLifecycle(initialValue = AuthStage.CHECKING)
 
                 AppScaffold {
-                    when {
-                        uiState.isCheckingAuth -> {
-                            // 校验本地登录态期间保持纯黑过渡，避免已登录冷启动闪现粒子云
+                    when (authStage) {
+                        AuthStage.CHECKING -> {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .background(Color(0xFF04060A))
                             )
                         }
-                        !uiState.isLoggedIn -> {
+                        AuthStage.LOGIN -> {
                             val loginNavController = rememberSwipeDismissableNavController()
                             SwipeDismissableNavHost(
                                 navController = loginNavController,
                                 startDestination = "login"
                             ) {
                                 composable("login") {
+                                    val uiState by vm.uiState.collectAsStateWithLifecycle()
                                     LoginScreen(
                                         sidHex = uiState.qrSid,
                                         proofHex = uiState.qrProof,
@@ -59,13 +76,14 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
-                        else -> {
+                        AuthStage.MAIN -> {
                             val navController = rememberSwipeDismissableNavController()
                             SwipeDismissableNavHost(
                                 navController = navController,
                                 startDestination = "dashboard"
                             ) {
                                 composable("dashboard") {
+                                    val uiState by vm.uiState.collectAsStateWithLifecycle()
                                     DashboardScreen(
                                         uiState = uiState,
                                         onToggleEnable = { vm.toggleEnableCustom(it) },
@@ -76,8 +94,12 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                                 composable("classes") {
+                                    val classesFlow = remember(vm) {
+                                        vm.uiState.map { it.rosterState.originalClasses }.distinctUntilChanged()
+                                    }
+                                    val classes by classesFlow.collectAsStateWithLifecycle(initialValue = vm.uiState.value.rosterState.originalClasses)
                                     ClassListScreen(
-                                        classes = uiState.rosterState.originalClasses,
+                                        classes = classes,
                                         onSelectClass = { classId ->
                                             navController.navigate("students/$classId")
                                         }
@@ -85,11 +107,17 @@ class MainActivity : ComponentActivity() {
                                 }
                                 composable("students/{classId}") { entry ->
                                     val classId = entry.arguments?.getString("classId").orEmpty()
-                                    val cls = uiState.rosterState.originalClasses.find { it.classId == classId }
+                                    val rosterFlow = remember(vm) {
+                                        vm.uiState.map { it.rosterState }.distinctUntilChanged()
+                                    }
+                                    val roster by rosterFlow.collectAsStateWithLifecycle(initialValue = vm.uiState.value.rosterState)
+                                    val cls = remember(roster.originalClasses, classId) {
+                                        roster.originalClasses.find { it.classId == classId }
+                                    }
                                     if (cls != null) {
                                         StudentManageScreen(
                                             classInfo = cls,
-                                            modifyConfig = uiState.rosterState.modifyConfig[classId]
+                                            modifyConfig = roster.modifyConfig[classId]
                                                 ?: ClassModifyConfig(),
                                             onToggleDelete = { vm.toggleDeleteStudent(classId, it) },
                                             onAddStudent = { vm.addStudent(classId, it) },
@@ -98,8 +126,12 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                                 composable("account") {
+                                    val userFlow = remember(vm) {
+                                        vm.uiState.map { it.user }.distinctUntilChanged()
+                                    }
+                                    val user by userFlow.collectAsStateWithLifecycle(initialValue = vm.uiState.value.user)
                                     AccountScreen(
-                                        user = uiState.user,
+                                        user = user,
                                         onLogout = { vm.logout() }
                                     )
                                 }

@@ -7,10 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
@@ -20,13 +17,13 @@ import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import cn.satinau.plus17wear.data.ClassInfo
 import cn.satinau.plus17wear.data.ClassModifyConfig
-import androidx.wear.compose.material3.SurfaceTransformation
 
 @Composable
 fun StudentManageScreen(
@@ -38,6 +35,7 @@ fun StudentManageScreen(
 ) {
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
+    val deletedSet = remember(modifyConfig.del) { modifyConfig.del.toHashSet() }
 
     val addStudentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -73,10 +71,16 @@ fun StudentManageScreen(
             state = listState,
             contentPadding = contentPadding
         ) {
-            item { ListHeader { Text(classInfo.className) } }
+            item(key = "header", contentType = "header") {
+                ListHeader { Text(classInfo.className) }
+            }
 
-            items(classInfo.students, key = { "${it.studentNo}_${it.name}" }) { stu ->
-                val isDeleted = modifyConfig.del.contains(stu.name)
+            items(
+                items = classInfo.students,
+                key = { "${it.studentNo}_${it.name}" },
+                contentType = { "student_row" }
+            ) { stu ->
+                val isDeleted = stu.name in deletedSet
                 val displayName = modifyConfig.rename[stu.name] ?: stu.name
                 SwitchButton(
                     checked = !isDeleted,
@@ -94,18 +98,18 @@ fun StudentManageScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, spec),
-                    transformation = SurfaceTransformation(spec)
+                    transformation = remember(this, spec) { SurfaceTransformation(spec) }
                 )
             }
 
-            item {
+            item(key = "reset_class", contentType = "reset_button") {
                 FilledTonalButton(
                     onClick = onResetClass,
                     label = { Text("重置本班为原名单") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, spec),
-                    transformation = SurfaceTransformation(spec)
+                    transformation = remember(this, spec) { SurfaceTransformation(spec) }
                 )
             }
         }

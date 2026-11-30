@@ -3,6 +3,7 @@ package cn.satinau.plus17wear.ui.screens
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
@@ -11,11 +12,11 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import cn.satinau.plus17wear.data.SatinAuUser
-import androidx.wear.compose.material3.SurfaceTransformation
 
 @Composable
 fun AccountScreen(
@@ -31,10 +32,14 @@ fun AccountScreen(
             state = listState,
             contentPadding = contentPadding
         ) {
-            item { ListHeader { Text("缎金账号") } }
-            item { Text("${user?.nickname ?: "未知用户"} (UID ${user?.id ?: "-"})") }
+            item(key = "header", contentType = "header") {
+                ListHeader { Text("缎金账号") }
+            }
+            item(key = "user_info", contentType = "text") {
+                Text("${user?.nickname ?: "未知用户"} (UID ${user?.id ?: "-"})")
+            }
             if (!user?.email.isNullOrBlank()) {
-                item {
+                item(key = "user_email", contentType = "text") {
                     Text(
                         text = user?.email.orEmpty(),
                         style = MaterialTheme.typography.bodySmall,
@@ -42,7 +47,7 @@ fun AccountScreen(
                     )
                 }
             }
-            item {
+            item(key = "logout", contentType = "action_button") {
                 Button(
                     onClick = onLogout,
                     colors = ButtonDefaults.buttonColors(
@@ -53,7 +58,7 @@ fun AccountScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, spec),
-                    transformation = SurfaceTransformation(spec)
+                    transformation = remember(this, spec) { SurfaceTransformation(spec) }
                 )
             }
         }

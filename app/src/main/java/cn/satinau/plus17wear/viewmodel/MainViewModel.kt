@@ -12,7 +12,9 @@ import cn.satinau.plus17wear.data.SatinAuUser
 import cn.satinau.plus17wear.data.TokenStore
 import cn.satinau.plus17wear.data.UnauthorizedException
 import cn.satinau.plus17wear.ui.particle.CloudRenderState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,29 +39,34 @@ data class MainUiState(
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = Plus17Repository(SatinAuApi(), TokenStore(application))
+    private val repository by lazy {
+        Plus17Repository(SatinAuApi(), TokenStore(getApplication()))
+    }
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
     private var qrPollJob: Job? = null
 
     init {
-        viewModelScope.launch {
-            repository.userFlow.collect { user ->
-                _uiState.update { it.copy(user = user) }
-            }
-        }
-        viewModelScope.launch {
-            repository.cachedStateFlow.collect { state ->
-                _uiState.update { it.copy(rosterState = state) }
-            }
-        }
         bootstrap()
     }
 
     private fun bootstrap() {
         viewModelScope.launch {
-            val valid = repository.hasValidSession()
+            // 将 OkHttpClient/TokenStore 首次构建与本地会话检查移至后台 IO 线程，避免冷启动首帧阻塞
+            val valid = withContext(Dispatchers.IO) {
+                repository.hasValidSession()
+            }
+            launch {
+                repository.userFlow.collect { user ->
+                    _uiState.update { it.copy(user = user) }
+                }
+            }
+            launch {
+                repository.cachedStateFlow.collect { state ->
+                    _uiState.update { it.copy(rosterState = state) }
+                }
+            }
             _uiState.update { it.copy(isCheckingAuth = false, isLoggedIn = valid) }
             if (valid) {
                 syncNow()

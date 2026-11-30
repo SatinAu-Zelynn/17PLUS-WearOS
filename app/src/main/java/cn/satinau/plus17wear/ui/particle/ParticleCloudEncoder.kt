@@ -1,9 +1,16 @@
 package cn.satinau.plus17wear.ui.particle
 
+import kotlin.math.PI
+import kotlin.math.abs
+
 object ParticleCloudEncoder {
     private const val MASK30 = 0x2a5c396d
     const val FRAME_MS = 720L
     const val STEADY_MS = 460L
+    private const val TWO_PI = (PI * 2.0).toFloat()
+    private const val INV_TWO_PI_10 = 10f / TWO_PI
+    private const val INV_TWO_PI_20 = 20f / TWO_PI
+    private const val RAD_TO_DEG = (180.0 / PI).toFloat()
     val ANCHOR_DEGS = floatArrayOf(0f, 110f, 250f)
 
     private fun crc12Bits(bits18: ByteArray): Int {
@@ -48,51 +55,84 @@ object ParticleCloudEncoder {
         }
     }
 
+    fun toPolarityFrames(frames: Array<ByteArray>): Array<FloatArray> =
+        Array(frames.size) { f ->
+            val src = frames[f]
+            FloatArray(src.size) { i -> if (src[i].toInt() == 1) 1f else -1f }
+        }
+
     fun smoothstep(x: Float): Float {
         val c = x.coerceIn(0f, 1f)
         return c * c * (3f - 2f * c)
     }
 
-    // 连续插值采样单帧极坐标色相场 [-1, +1]
-    fun sampleFrameSmooth(bits: ByteArray, rNorm: Float, relAng: Float): Float {
-        val twoPi = (Math.PI * 2.0).toFloat()
-        val a = ((relAng % twoPi) + twoPi) % twoPi
+    private fun sampleRingBlended(
+        bits0: FloatArray,
+        bits1: FloatArray,
+        blend: Float,
+        a: Float,
+        count: Int,
+        invTwoPiTimesCount: Float,
+        offset: Int
+    ): Float {
+        val f = a * invTwoPiTimesCount
+        var i0 = f.toInt()
+        if (i0 >= count) i0 = 0
+        val i1 = if (i0 + 1 == count) 0 else i0 + 1
+        val local = f - i0
+        val frac = if (local < 0.75f) 0f else smoothstep((local - 0.75f) * 4f)
+        val idx0 = offset + i0
+        val idx1 = offset + i1
+        val s0 = bits0[idx0] + (bits0[idx1] - bits0[idx0]) * frac
+        if (blend <= 0f) return s0
+        val s1 = bits1[idx0] + (bits1[idx1] - bits1[idx0]) * frac
+        return s0 + (s1 - s0) * blend
+    }
 
-        fun sampleRing(count: Int, offset: Int): Float {
-            val f = (a / twoPi) * count
-            val fFloor = kotlin.math.floor(f.toDouble()).toInt()
-            val i0 = ((fFloor % count) + count) % count
-            val i1 = (i0 + 1) % count
-            val local = f - fFloor
-            val frac = if (local < 0.75f) 0f else smoothstep((local - 0.75f) / 0.25f)
-            val v0 = if (bits[offset + i0].toInt() == 1) 1f else -1f
-            val v1 = if (bits[offset + i1].toInt() == 1) 1f else -1f
-            return v0 + (v1 - v0) * frac
-        }
-
-        fun sampleAnchor(): Float {
-            val deg = (a * 180f / Math.PI.toFloat())
-            var best = -1f
-            for (anc in ANCHOR_DEGS) {
-                val d = kotlin.math.abs((((deg - anc + 540f) % 360f + 360f) % 360f) - 180f)
-                if (d < 20f) {
-                    val v = 1f - 2f * smoothstep((d - 10f) / 10f)
-                    if (v > best) best = v
-                }
+    private fun sampleAnchor(a: Float): Float {
+        val deg = a * RAD_TO_DEG
+        var best = -1f
+        for (i in 0 until 3) {
+            var diff = deg - ANCHOR_DEGS[i]
+            if (diff > 180f) diff -= 360f
+            else if (diff < -180f) diff += 360f
+            val d = abs(diff)
+            if (d < 20f) {
+                val v = 1f - 2f * smoothstep((d - 10f) * 0.1f)
+                if (v > best) best = v
             }
-            return best
         }
+        return best
+    }
 
-        if (rNorm < 0.44f) return sampleRing(10, 0)
+    fun sampleBlendedFrame(
+        bits0: FloatArray,
+        bits1: FloatArray,
+        blend: Float,
+        rNorm: Float,
+        relAng: Float
+    ): Float {
+        var a = relAng % TWO_PI
+        if (a < 0f) a += TWO_PI
+
+        if (rNorm < 0.44f) {
+            return sampleRingBlended(bits0, bits1, blend, a, 10, INV_TWO_PI_10, 0)
+        }
         if (rNorm < 0.56f) {
             val k = smoothstep((rNorm - 0.44f) / 0.12f)
-            return sampleRing(10, 0) * (1f - k) + sampleRing(20, 10) * k
+            val r0 = sampleRingBlended(bits0, bits1, blend, a, 10, INV_TWO_PI_10, 0)
+            val r1 = sampleRingBlended(bits0, bits1, blend, a, 20, INV_TWO_PI_20, 10)
+            return r0 + (r1 - r0) * k
         }
-        if (rNorm < 0.74f) return sampleRing(20, 10)
+        if (rNorm < 0.74f) {
+            return sampleRingBlended(bits0, bits1, blend, a, 20, INV_TWO_PI_20, 10)
+        }
         if (rNorm < 0.82f) {
             val k = smoothstep((rNorm - 0.74f) / 0.08f)
-            return sampleRing(20, 10) * (1f - k) + sampleAnchor() * k
+            val r1 = sampleRingBlended(bits0, bits1, blend, a, 20, INV_TWO_PI_20, 10)
+            val anc = sampleAnchor(a)
+            return r1 + (anc - r1) * k
         }
-        return sampleAnchor()
+        return sampleAnchor(a)
     }
 }
