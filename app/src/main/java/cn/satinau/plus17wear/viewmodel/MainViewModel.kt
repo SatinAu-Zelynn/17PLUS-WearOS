@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cn.satinau.plus17wear.data.ClassModifyConfig
+import cn.satinau.plus17wear.data.NextRollCallTarget
 import cn.satinau.plus17wear.data.Plus17PatchRequest
 import cn.satinau.plus17wear.data.Plus17Repository
 import cn.satinau.plus17wear.data.Plus17State
@@ -12,9 +13,9 @@ import cn.satinau.plus17wear.data.SatinAuUser
 import cn.satinau.plus17wear.data.TokenStore
 import cn.satinau.plus17wear.data.UnauthorizedException
 import cn.satinau.plus17wear.ui.particle.CloudRenderState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class MainUiState(
     val isCheckingAuth: Boolean = true,
@@ -46,6 +48,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
     private var qrPollJob: Job? = null
+    private var realtimeSyncJob: Job? = null
 
     init {
         bootstrap()
@@ -70,13 +73,42 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(isCheckingAuth = false, isLoggedIn = valid) }
             if (valid) {
                 syncNow()
+                startRealtimeSyncLoop()
             } else {
                 startQrLoginSession()
             }
         }
     }
 
+    private fun startRealtimeSyncLoop() {
+        if (realtimeSyncJob?.isActive == true) return
+        realtimeSyncJob = viewModelScope.launch {
+            while (isActive && _uiState.value.isLoggedIn) {
+                try {
+                    val since = _uiState.value.rosterState.updatedAt
+                    val remote = repository.waitForStateUpdate(since)
+                    if (remote.changed && remote.updatedAt > _uiState.value.rosterState.updatedAt) {
+                        _uiState.update {
+                            it.copy(
+                                rosterState = remote,
+                                statusMessage = "实时已同步"
+                            )
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: UnauthorizedException) {
+                    handleUnauthorized()
+                    return@launch
+                } catch (_: Exception) {
+                    delay(3000)
+                }
+            }
+        }
+    }
+
     fun startQrLoginSession() {
+        realtimeSyncJob?.cancel()
         qrPollJob?.cancel()
         qrPollJob = viewModelScope.launch {
             _uiState.update {
@@ -132,6 +164,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             delay(1200) // 展示完整 3D 立体勾动画后进入主控台
                             _uiState.update { it.copy(isLoggedIn = true) }
                             syncNow()
+                            startRealtimeSyncLoop()
                             return@launch
                         }
                         "cancelled", "expired" -> {
@@ -230,13 +263,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         patchRemote(Plus17PatchRequest(modifyConfig = currentMap))
     }
 
-    private fun patchRemote(patch: Plus17PatchRequest) {
+    fun setNextRollCall(classId: String, studentName: String) {
+        val trimmed = studentName.trim()
+        if (trimmed.isEmpty()) return
+        patchRemote(
+            patch = Plus17PatchRequest(
+                nextRollCall = NextRollCallTarget(
+                    classId = classId,
+                    name = trimmed,
+                    updatedAt = System.currentTimeMillis()
+                )
+            ),
+            successMessage = "已锁定：$trimmed"
+        )
+    }
+
+    fun clearNextRollCall() {
+        patchRemote(
+            patch = Plus17PatchRequest(clearNextRollCall = true),
+            successMessage = "已恢复随机"
+        )
+    }
+
+    private fun patchRemote(
+        patch: Plus17PatchRequest,
+        successMessage: String = "已实时下发"
+    ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isSyncing = true) }
             try {
                 val updated = repository.updateState(patch)
                 _uiState.update {
-                    it.copy(rosterState = updated, isSyncing = false, statusMessage = "已下发至云端")
+                    it.copy(rosterState = updated, isSyncing = false, statusMessage = successMessage)
                 }
             } catch (e: UnauthorizedException) {
                 handleUnauthorized()
@@ -249,6 +307,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun logout() {
+        realtimeSyncJob?.cancel()
         qrPollJob?.cancel()
         viewModelScope.launch {
             repository.logout()
@@ -258,7 +317,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun handleUnauthorized() {
+        realtimeSyncJob?.cancel()
         _uiState.update { it.copy(isLoggedIn = false, isSyncing = false, statusMessage = "登录已过期") }
         startQrLoginSession()
+    }
+
+    override fun onCleared() {
+        realtimeSyncJob?.cancel()
+        qrPollJob?.cancel()
+        super.onCleared()
     }
 }

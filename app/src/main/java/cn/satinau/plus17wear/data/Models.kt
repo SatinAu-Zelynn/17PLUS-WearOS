@@ -54,6 +54,13 @@ data class ClassModifyConfig(
 )
 
 @Serializable
+data class NextRollCallTarget(
+    val classId: String = "",
+    val name: String = "",
+    val updatedAt: Long = 0L
+)
+
+@Serializable
 data class Plus17State(
     val changed: Boolean = true,
     val enableCustom: Boolean = false,
@@ -61,6 +68,7 @@ data class Plus17State(
     val customList: List<String> = emptyList(),
     val modifyConfig: Map<String, ClassModifyConfig> = emptyMap(),
     val originalClasses: List<ClassInfo> = emptyList(),
+    val nextRollCall: NextRollCallTarget? = null,
     val updatedAt: Long = 0L,
     val source: String = "wearos"
 )
@@ -71,6 +79,8 @@ data class Plus17PatchRequest(
     val mode: String? = null,
     val customList: List<String>? = null,
     val modifyConfig: Map<String, ClassModifyConfig>? = null,
+    val nextRollCall: NextRollCallTarget? = null,
+    val clearNextRollCall: Boolean? = null,
     val source: String = "wearos"
 )
 

@@ -25,9 +25,9 @@ fun DashboardScreen(
     uiState: MainUiState,
     onToggleEnable: (Boolean) -> Unit,
     onSwitchMode: (String) -> Unit,
+    onOpenRollCall: () -> Unit,
     onOpenClasses: () -> Unit,
-    onOpenAccount: () -> Unit,
-    onSyncNow: () -> Unit
+    onOpenAccount: () -> Unit
 ) {
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
@@ -37,11 +37,10 @@ fun DashboardScreen(
         scrollState = listState,
         edgeButton = {
             EdgeButton(
-                onClick = onSyncNow,
-                enabled = !uiState.isSyncing,
+                onClick = onOpenAccount,
                 buttonSize = EdgeButtonSize.Small
             ) {
-                Text(if (uiState.isSyncing) "同步中..." else "立即同步")
+                Text("账号")
             }
         }
     ) { contentPadding ->
@@ -82,23 +81,36 @@ fun DashboardScreen(
                 )
             }
 
+            item(key = "next_rollcall", contentType = "rollcall_button") {
+                val target = roster.nextRollCall
+                if (target != null && target.name.isNotBlank()) {
+                    Button(
+                        onClick = onOpenRollCall,
+                        label = { Text("下次点名：${target.name}") },
+                        secondaryLabel = { Text("已锁定 · 点按更改或取消") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, transformationSpec),
+                        transformation = remember(this, transformationSpec) { SurfaceTransformation(transformationSpec) }
+                    )
+                } else {
+                    FilledTonalButton(
+                        onClick = onOpenRollCall,
+                        label = { Text("指定下次点名") },
+                        secondaryLabel = { Text("当前：随机") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, transformationSpec),
+                        transformation = remember(this, transformationSpec) { SurfaceTransformation(transformationSpec) }
+                    )
+                }
+            }
+
             item(key = "open_classes", contentType = "primary_button") {
                 Button(
                     onClick = onOpenClasses,
                     label = { Text("班级名单管理") },
                     secondaryLabel = { Text("共 ${roster.originalClasses.size} 个班级") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec),
-                    transformation = remember(this, transformationSpec) { SurfaceTransformation(transformationSpec) }
-                )
-            }
-
-            item(key = "open_account", contentType = "tonal_button") {
-                FilledTonalButton(
-                    onClick = onOpenAccount,
-                    label = { Text(uiState.user?.nickname ?: "缎金账号") },
-                    secondaryLabel = { Text(uiState.statusMessage ?: "查看账号与退出") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),

@@ -30,6 +30,10 @@ class SatinAuApi {
         .writeTimeout(10, TimeUnit.SECONDS)
         .build()
 
+    private val longPollClient = client.newBuilder()
+        .readTimeout(25, TimeUnit.SECONDS)
+        .build()
+
     private fun baseRequest(url: String): Request.Builder =
         Request.Builder()
             .url(url)
@@ -75,20 +79,28 @@ class SatinAuApi {
         }
     }
 
-    suspend fun fetch17PlusState(token: String, since: Long = 0L): Plus17State =
-        withContext(Dispatchers.IO) {
-            val suffix = if (since > 0L) "?since=$since" else ""
-            val req = baseRequest("$baseUrl/api/17plus/state$suffix")
-                .header("Authorization", "Bearer $token")
-                .get()
-                .build()
-            client.newCall(req).execute().use { resp ->
-                if (resp.code == 401) throw UnauthorizedException()
-                val body = resp.body?.string().orEmpty()
-                if (!resp.isSuccessful) throw IOException("拉取名单失败 (${resp.code})")
-                json.decodeFromString(body)
-            }
+    suspend fun fetch17PlusState(
+        token: String,
+        since: Long = 0L,
+        wait: Boolean = false
+    ): Plus17State = withContext(Dispatchers.IO) {
+        val params = buildList {
+            if (since > 0L || wait) add("since=$since")
+            if (wait) add("wait=1")
         }
+        val suffix = if (params.isNotEmpty()) "?${params.joinToString("&")}" else ""
+        val req = baseRequest("$baseUrl/api/17plus/state$suffix")
+            .header("Authorization", "Bearer $token")
+            .get()
+            .build()
+        val httpClient = if (wait) longPollClient else client
+        httpClient.newCall(req).execute().use { resp ->
+            if (resp.code == 401) throw UnauthorizedException()
+            val body = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful) throw IOException("拉取名单失败 (${resp.code})")
+            json.decodeFromString(body)
+        }
+    }
 
     suspend fun patch17PlusState(token: String, patch: Plus17PatchRequest): Plus17PutResponse =
         withContext(Dispatchers.IO) {

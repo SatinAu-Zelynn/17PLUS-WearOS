@@ -28,7 +28,7 @@ class Plus17Repository(
     suspend fun syncState(): Plus17State {
         val token = store.getValidToken() ?: throw UnauthorizedException()
         val remote = try {
-            api.fetch17PlusState(token, since = 0L)
+            api.fetch17PlusState(token, since = 0L, wait = false)
         } catch (e: UnauthorizedException) {
             store.clearAuth()
             throw e
@@ -36,6 +36,20 @@ class Plus17Repository(
         if (remote.changed && remote.updatedAt > 0L) {
             store.saveCachedState(remote)
             return remote
+        }
+        return remote
+    }
+
+    suspend fun waitForStateUpdate(since: Long): Plus17State {
+        val token = store.getValidToken() ?: throw UnauthorizedException()
+        val remote = try {
+            api.fetch17PlusState(token, since = since, wait = true)
+        } catch (e: UnauthorizedException) {
+            store.clearAuth()
+            throw e
+        }
+        if (remote.changed && remote.updatedAt > 0L) {
+            store.saveCachedState(remote)
         }
         return remote
     }

@@ -21,6 +21,7 @@ import cn.satinau.plus17wear.ui.screens.AccountScreen
 import cn.satinau.plus17wear.ui.screens.ClassListScreen
 import cn.satinau.plus17wear.ui.screens.DashboardScreen
 import cn.satinau.plus17wear.ui.screens.LoginScreen
+import cn.satinau.plus17wear.ui.screens.RollCallTargetScreen
 import cn.satinau.plus17wear.ui.screens.StudentManageScreen
 import cn.satinau.plus17wear.ui.theme.Plus17WearTheme
 import cn.satinau.plus17wear.viewmodel.MainViewModel
@@ -88,9 +89,23 @@ class MainActivity : ComponentActivity() {
                                         uiState = uiState,
                                         onToggleEnable = { vm.toggleEnableCustom(it) },
                                         onSwitchMode = { vm.switchMode(it) },
+                                        onOpenRollCall = {
+                                            val roster = uiState.rosterState
+                                            val classes = roster.originalClasses
+                                            when {
+                                                roster.enableCustom && roster.mode == "replace" && roster.customList.isNotEmpty() -> {
+                                                    navController.navigate("rollcall_students/_replace")
+                                                }
+                                                classes.size == 1 -> {
+                                                    navController.navigate("rollcall_students/${classes[0].classId}")
+                                                }
+                                                else -> {
+                                                    navController.navigate("rollcall_classes")
+                                                }
+                                            }
+                                        },
                                         onOpenClasses = { navController.navigate("classes") },
-                                        onOpenAccount = { navController.navigate("account") },
-                                        onSyncNow = { vm.syncNow() }
+                                        onOpenAccount = { navController.navigate("account") }
                                     )
                                 }
                                 composable("classes") {
@@ -103,6 +118,37 @@ class MainActivity : ComponentActivity() {
                                         onSelectClass = { classId ->
                                             navController.navigate("students/$classId")
                                         }
+                                    )
+                                }
+                                composable("rollcall_classes") {
+                                    val classesFlow = remember(vm) {
+                                        vm.uiState.map { it.rosterState.originalClasses }.distinctUntilChanged()
+                                    }
+                                    val classes by classesFlow.collectAsStateWithLifecycle(initialValue = vm.uiState.value.rosterState.originalClasses)
+                                    ClassListScreen(
+                                        classes = classes,
+                                        title = "选择点名班级",
+                                        onSelectClass = { classId ->
+                                            navController.navigate("rollcall_students/$classId")
+                                        }
+                                    )
+                                }
+                                composable("rollcall_students/{classId}") { entry ->
+                                    val classId = entry.arguments?.getString("classId").orEmpty()
+                                    val rosterFlow = remember(vm) {
+                                        vm.uiState.map { it.rosterState }.distinctUntilChanged()
+                                    }
+                                    val roster by rosterFlow.collectAsStateWithLifecycle(initialValue = vm.uiState.value.rosterState)
+                                    val cls = remember(roster.originalClasses, classId) {
+                                        if (classId == "_replace") null else roster.originalClasses.find { it.classId == classId }
+                                    }
+                                    RollCallTargetScreen(
+                                        classInfo = cls,
+                                        rosterState = roster,
+                                        onSelectTarget = { targetClassId, name ->
+                                            vm.setNextRollCall(targetClassId, name)
+                                        },
+                                        onClearTarget = { vm.clearNextRollCall() }
                                     )
                                 }
                                 composable("students/{classId}") { entry ->

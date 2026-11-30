@@ -20,7 +20,8 @@ import cn.satinau.plus17wear.data.ClassInfo
 @Composable
 fun ClassListScreen(
     classes: List<ClassInfo>,
-    onSelectClass: (String) -> Unit
+    onSelectClass: (String) -> Unit,
+    title: String = "选择班级"
 ) {
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
@@ -32,7 +33,7 @@ fun ClassListScreen(
             contentPadding = contentPadding
         ) {
             item(key = "header", contentType = "header") {
-                ListHeader { Text("选择班级") }
+                ListHeader { Text(title) }
             }
 
             if (classes.isEmpty()) {
