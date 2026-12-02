@@ -1,4 +1,4 @@
-package cn.satinau.plus17wear
+package cn.satinau.wear17plus
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -16,15 +16,15 @@ import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
-import cn.satinau.plus17wear.data.ClassModifyConfig
-import cn.satinau.plus17wear.ui.screens.AccountScreen
-import cn.satinau.plus17wear.ui.screens.ClassListScreen
-import cn.satinau.plus17wear.ui.screens.DashboardScreen
-import cn.satinau.plus17wear.ui.screens.LoginScreen
-import cn.satinau.plus17wear.ui.screens.RollCallTargetScreen
-import cn.satinau.plus17wear.ui.screens.StudentManageScreen
-import cn.satinau.plus17wear.ui.theme.Plus17WearTheme
-import cn.satinau.plus17wear.viewmodel.MainViewModel
+import cn.satinau.wear17plus.data.ClassModifyConfig
+import cn.satinau.wear17plus.ui.screens.AccountScreen
+import cn.satinau.wear17plus.ui.screens.ClassListScreen
+import cn.satinau.wear17plus.ui.screens.DashboardScreen
+import cn.satinau.wear17plus.ui.screens.LoginScreen
+import cn.satinau.wear17plus.ui.screens.RollCallTargetScreen
+import cn.satinau.wear17plus.ui.screens.StudentManageScreen
+import cn.satinau.wear17plus.ui.theme.Plus17WearTheme
+import cn.satinau.wear17plus.viewmodel.MainViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 

@@ -1,4 +1,4 @@
-package cn.satinau.plus17wear.ui.screens
+package cn.satinau.wear17plus.ui.screens
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +16,7 @@ import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
-import cn.satinau.plus17wear.data.SatinAuUser
+import cn.satinau.wear17plus.data.SatinAuUser
 
 @Composable
 fun AccountScreen(

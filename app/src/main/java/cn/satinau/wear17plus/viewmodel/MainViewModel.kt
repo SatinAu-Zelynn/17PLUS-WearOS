@@ -1,18 +1,18 @@
-package cn.satinau.plus17wear.viewmodel
+package cn.satinau.wear17plus.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import cn.satinau.plus17wear.data.ClassModifyConfig
-import cn.satinau.plus17wear.data.NextRollCallTarget
-import cn.satinau.plus17wear.data.Plus17PatchRequest
-import cn.satinau.plus17wear.data.Plus17Repository
-import cn.satinau.plus17wear.data.Plus17State
-import cn.satinau.plus17wear.data.SatinAuApi
-import cn.satinau.plus17wear.data.SatinAuUser
-import cn.satinau.plus17wear.data.TokenStore
-import cn.satinau.plus17wear.data.UnauthorizedException
-import cn.satinau.plus17wear.ui.particle.CloudRenderState
+import cn.satinau.wear17plus.data.ClassModifyConfig
+import cn.satinau.wear17plus.data.NextRollCallTarget
+import cn.satinau.wear17plus.data.Plus17PatchRequest
+import cn.satinau.wear17plus.data.Plus17Repository
+import cn.satinau.wear17plus.data.Plus17State
+import cn.satinau.wear17plus.data.SatinAuApi
+import cn.satinau.wear17plus.data.SatinAuUser
+import cn.satinau.wear17plus.data.TokenStore
+import cn.satinau.wear17plus.data.UnauthorizedException
+import cn.satinau.wear17plus.ui.particle.CloudRenderState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -161,7 +161,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                                 )
                             }
                             repository.completeLogin(token, res.user)
-                            delay(1200) // 展示完整 3D 立体勾动画后进入主控台
+                            delay(1200) // 展示完整 3D 立体勾动画后进入主页
                             _uiState.update { it.copy(isLoggedIn = true) }
                             syncNow()
                             startRealtimeSyncLoop()

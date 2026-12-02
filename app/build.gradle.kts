@@ -15,11 +15,11 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "cn.satinau.plus17wear"
+    namespace = "cn.satinau.wear17plus"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "cn.satinau.plus17wear"
+        applicationId = "cn.satinau.wear17plus"
         minSdk = 34 // Wear OS 5 (Android 14) 及以上
         targetSdk = 35
         versionCode = 1

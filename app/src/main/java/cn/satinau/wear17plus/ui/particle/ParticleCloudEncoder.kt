@@ -1,4 +1,4 @@
-package cn.satinau.plus17wear.ui.particle
+package cn.satinau.wear17plus.ui.particle
 
 import kotlin.math.PI
 import kotlin.math.abs

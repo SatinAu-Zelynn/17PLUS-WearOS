@@ -1,4 +1,4 @@
-package cn.satinau.plus17wear.ui.theme
+package cn.satinau.wear17plus.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color

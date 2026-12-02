@@ -1,4 +1,4 @@
-package cn.satinau.plus17wear.ui.screens
+package cn.satinau.wear17plus.ui.screens
 
 import android.app.RemoteInput
 import android.content.Intent
@@ -22,8 +22,8 @@ import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
-import cn.satinau.plus17wear.data.ClassInfo
-import cn.satinau.plus17wear.data.ClassModifyConfig
+import cn.satinau.wear17plus.data.ClassInfo
+import cn.satinau.wear17plus.data.ClassModifyConfig
 
 @Composable
 fun StudentManageScreen(

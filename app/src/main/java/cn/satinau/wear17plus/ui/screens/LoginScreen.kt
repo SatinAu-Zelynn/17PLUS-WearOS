@@ -1,4 +1,4 @@
-package cn.satinau.plus17wear.ui.screens
+package cn.satinau.wear17plus.ui.screens
 
 import android.app.Activity
 import android.view.WindowManager
@@ -20,8 +20,8 @@ import androidx.wear.compose.foundation.CurvedLayout
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.curvedText
-import cn.satinau.plus17wear.ui.particle.CloudRenderState
-import cn.satinau.plus17wear.ui.particle.ParticleCloudCanvas
+import cn.satinau.wear17plus.ui.particle.CloudRenderState
+import cn.satinau.wear17plus.ui.particle.ParticleCloudCanvas
 
 @Composable
 fun LoginScreen(

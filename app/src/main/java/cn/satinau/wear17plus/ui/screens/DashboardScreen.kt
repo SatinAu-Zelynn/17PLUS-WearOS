@@ -1,4 +1,4 @@
-package cn.satinau.plus17wear.ui.screens
+package cn.satinau.wear17plus.ui.screens
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +18,7 @@ import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
-import cn.satinau.plus17wear.viewmodel.MainUiState
+import cn.satinau.wear17plus.viewmodel.MainUiState
 
 @Composable
 fun DashboardScreen(
@@ -51,7 +51,7 @@ fun DashboardScreen(
         ) {
             item(key = "header", contentType = "header") {
                 ListHeader {
-                    Text("17PLUS 控台")
+                    Text("17PLUS")
                 }
             }
 

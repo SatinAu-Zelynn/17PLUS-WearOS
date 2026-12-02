@@ -1,4 +1,4 @@
-package cn.satinau.plus17wear.data
+package cn.satinau.wear17plus.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

@@ -1,4 +1,4 @@
-package cn.satinau.plus17wear.ui.particle
+package cn.satinau.wear17plus.ui.particle
 
 import android.graphics.Bitmap
 import android.graphics.BlendMode as AndroidBlendMode
