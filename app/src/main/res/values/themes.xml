@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.Plus17Wear.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#04060A</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Plus17Wear</item>
+    </style>
+
+    <style name="Theme.Plus17Wear" parent="android:Theme.DeviceDefault">
+        <item name="android:windowSwipeToDismiss">true</item>
+    </style>
+</resources>

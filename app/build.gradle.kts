@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -16,14 +15,24 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "cn.satinau.wear17plus"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "cn.satinau.wear17plus"
         minSdk = 34 // Wear OS 5 (Android 14) 及以上
-        targetSdk = 35
+        targetSdk = 36 // Wear OS 6 (Android 16)
         versionCode = 1
         versionName = "0.2.0"
+
+        ndk {
+            // Wear OS 真机均为 ARM 架构，过滤 x86/x86_64 以减小安装包体积
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+        }
+    }
+
+    @Suppress("UnstableApiUsage")
+    androidResources {
+        localeFilters += listOf("zh")
     }
 
     signingConfigs {
@@ -49,17 +58,38 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+        debug {
+            isCrunchPngs = false
+        }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+
     buildFeatures {
         compose = true
+        resValues = false
+        shaders = false
+    }
+
+    lint {
+        disable += "ChromeOsAbiSupport"
+    }
+
+    packaging {
+        resources {
+            excludes += setOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/META-INF/*.version",
+                "/META-INF/DEPENDENCIES",
+                "/META-INF/LICENSE*",
+                "/META-INF/NOTICE*",
+                "/DebugProbesKt.bin",
+                "/kotlin-tooling-metadata.json"
+            )
+        }
     }
 }
 
@@ -68,6 +98,7 @@ composeCompiler {
 }
 
 dependencies {
+    implementation(libs.androidx.core.splashscreen)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -78,6 +109,7 @@ dependencies {
     implementation(libs.androidx.wear.compose.material3)
     implementation(libs.androidx.wear.compose.navigation)
     debugImplementation(libs.androidx.wear.compose.ui.tooling)
+    implementation(libs.androidx.wear.input)
 
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

@@ -1,9 +1,12 @@
 package cn.satinau.wear17plus.ui.theme
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.dynamicColorScheme
 
 private val SatinAuWearColors = ColorScheme(
     primary = Color(0xFF4CC9F0),
@@ -25,9 +28,20 @@ private val SatinAuWearColors = ColorScheme(
 )
 
 @Composable
-fun Plus17WearTheme(content: @Composable () -> Unit) {
+fun Plus17WearTheme(
+    useDynamicColor: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    val context = LocalContext.current
+    val colorScheme = remember(context, useDynamicColor) {
+        if (useDynamicColor) {
+            dynamicColorScheme(context) ?: SatinAuWearColors
+        } else {
+            SatinAuWearColors
+        }
+    }
     MaterialTheme(
-        colorScheme = SatinAuWearColors,
+        colorScheme = colorScheme,
         content = content
     )
 }

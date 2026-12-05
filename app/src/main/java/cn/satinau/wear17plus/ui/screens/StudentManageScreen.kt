@@ -1,9 +1,9 @@
 package cn.satinau.wear17plus.ui.screens
 
 import android.app.RemoteInput
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.wear.input.RemoteInputIntentHelper
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -52,12 +52,11 @@ fun StudentManageScreen(
         edgeButton = {
             EdgeButton(
                 onClick = {
-                    val intent = Intent("android.support.wearable.input.action.REMOTE_INPUT").apply {
-                        putExtra(
-                            "android.support.wearable.input.extra.REMOTE_INPUTS",
-                            arrayOf(RemoteInput.Builder("student_name").setLabel("输入新学生姓名").build())
-                        )
-                    }
+                    val intent = RemoteInputIntentHelper.createActionRemoteInputIntent()
+                    RemoteInputIntentHelper.putRemoteInputsExtra(
+                        intent,
+                        listOf(RemoteInput.Builder("student_name").setLabel("输入新学生姓名").build())
+                    )
                     runCatching { addStudentLauncher.launch(intent) }
                 },
                 buttonSize = EdgeButtonSize.Small
