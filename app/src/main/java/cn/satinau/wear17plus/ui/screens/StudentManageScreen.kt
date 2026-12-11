@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
@@ -22,6 +23,7 @@ import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
+import cn.satinau.wear17plus.compat.WearRemoteInputCompatActivity
 import cn.satinau.wear17plus.data.ClassInfo
 import cn.satinau.wear17plus.data.ClassModifyConfig
 
@@ -33,6 +35,7 @@ fun StudentManageScreen(
     onAddStudent: (String) -> Unit,
     onResetClass: () -> Unit
 ) {
+    val context = LocalContext.current
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
     val deletedSet = remember(modifyConfig.del) { modifyConfig.del.toHashSet() }
@@ -57,7 +60,7 @@ fun StudentManageScreen(
                         intent,
                         listOf(RemoteInput.Builder("student_name").setLabel("输入新学生姓名").build())
                     )
-                    runCatching { addStudentLauncher.launch(intent) }
+                    runCatching { addStudentLauncher.launch(WearRemoteInputCompatActivity.resolveOrFallback(context, intent)) }
                 },
                 buttonSize = EdgeButtonSize.Small
             ) {

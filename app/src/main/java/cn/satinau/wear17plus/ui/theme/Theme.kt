@@ -35,7 +35,7 @@ fun Plus17WearTheme(
     val context = LocalContext.current
     val colorScheme = remember(context, useDynamicColor) {
         if (useDynamicColor) {
-            dynamicColorScheme(context) ?: SatinAuWearColors
+            runCatching { dynamicColorScheme(context) }.getOrNull() ?: SatinAuWearColors
         } else {
             SatinAuWearColors
         }

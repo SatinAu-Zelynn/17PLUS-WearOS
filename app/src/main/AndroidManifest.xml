@@ -29,5 +29,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".compat.WearRemoteInputCompatActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Plus17Wear"
+            android:windowSoftInputMode="adjustResize|stateVisible" />
     </application>
 </manifest>
