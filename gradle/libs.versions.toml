@@ -12,6 +12,7 @@ okhttp = "4.12.0"
 kotlinxSerialization = "1.8.1"
 coroutines = "1.10.2"
 profileinstaller = "1.4.1"
+zxing = "3.5.3"
 
 [libraries]
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
@@ -37,6 +38,7 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 # 轻量网络与编译期 JSON 序列化（对 Wear OS 体积与 R8 混淆极友好）
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

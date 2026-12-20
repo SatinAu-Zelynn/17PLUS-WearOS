@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    id("cc.star0.wear.lib.cnwearoverlay")
 }
 
 val keystorePropsFile = rootProject.file("keystore.properties")
@@ -22,7 +23,7 @@ android {
         minSdk = 34 // Wear OS 5 (Android 14) 及以上
         targetSdk = 36 // Wear OS 6 (Android 16)
         versionCode = 1
-        versionName = "0.2.0"
+        versionName = "0.2.1"
 
         ndk {
             // Wear OS 真机均为 ARM 架构，过滤 x86/x86_64 以减小安装包体积
@@ -118,4 +119,5 @@ dependencies {
 
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.zxing.core)
 }

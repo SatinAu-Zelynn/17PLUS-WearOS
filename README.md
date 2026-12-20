@@ -6,7 +6,7 @@
 
 ### 17PLUS 闵智作业平台增强插件 · Wear OS 手表端
 
-[![Platform](https://img.shields.io/badge/Platform-Wear%20OS%205%2B-4285F4?logo=wearos&logoColor=white)](https://developer.android.com/wear)
+[![Platform](https://img.shields.io/badge/Platform-WearOS-4285F4?logo=wearos&logoColor=white)](https://developer.android.com/wear)
 [![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%7C%20MD3E-3DDC84?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/androidx/releases/wear-compose-m3)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
@@ -57,7 +57,7 @@
 ### 方式二：自行编译构建
 
 1. 使用最新版 **Android Studio** 打开本仓库目录（需要 Android SDK Platform 35 与 JDK 17–24）。
-2. 连接已开启无线调试的 Wear OS 5+ 手表，直接点击 **Run** 即可编译安装；或通过 **Build → Generate Signed App Bundle / APK...** 导出正式签名版 `app-release.apk`。
+2. 连接已开启无线调试的 WearOS 手表，直接点击 **Run** 即可编译安装；或通过 **Build → Generate Signed App Bundle / APK...** 导出正式签名版 `app-release.apk`。
 
 ## 技术栈
 
